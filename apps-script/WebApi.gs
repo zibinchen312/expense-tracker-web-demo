@@ -5,7 +5,7 @@
  * Share Involved, member columns, Integrity Check, Note.
  * FX rates are read from Settings_FX!A2:B4 (USD value per 1 unit).
  */
-const SPREADSHEET_ID = "PASTE_YOUR_GOOGLE_SPREADSHEET_ID_HERE";
+const SPREADSHEET_ID = "1Taj5YBBCBXmwTIvYwYZQTz5OoobF-v0zZTScjAe0z2I";
 const EXPENSES_SHEET_NAME = "Expenses_Log";
 const FX_SHEET_NAME = "Settings_FX";
 
@@ -175,15 +175,6 @@ function getExpenses_() {
 function getConfig_() {
   const info = getSheetInfo_();
   const lastRow = info.sheet.getLastRow();
-  const categories =
-    lastRow >= 2
-      ? info.sheet
-          .getRange(2, info.index.category + 1, lastRow - 1, 1)
-          .getDisplayValues()
-          .flat()
-          .map((x) => String(x).trim())
-          .filter(Boolean)
-      : [];
   const fxSheet = info.ss.getSheetByName(FX_SHEET_NAME);
   if (!fxSheet) throw new Error("Sheet not found: " + FX_SHEET_NAME);
   const currencies = fxSheet
@@ -192,9 +183,18 @@ function getConfig_() {
     .flat()
     .map((x) => String(x).trim())
     .filter(Boolean);
+  const categories =
+    fxSheet.getLastRow() >= 2
+      ? fxSheet
+          .getRange(2, 8, lastRow - 1, 1) // Row 2, Column 8 (H), through lastRow
+          .getValues()
+          .flat()
+          .map((val) => String(val).trim())
+          .filter(Boolean) // Removes any blank cells at the bottom of column H
+      : [];
   return {
     members: info.memberIndices.map((x) => x.name),
-    categories: Array.from(new Set(categories)).sort(),
+    categories: categories,
     currencies: currencies,
   };
 }

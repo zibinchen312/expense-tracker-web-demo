@@ -105,6 +105,7 @@ function App() {
   };
 
   const handleDelete = async (expense: Expense) => {
+    setSaving(true);
     setError("");
     setNotice("");
 
@@ -114,12 +115,11 @@ function App() {
       await loadExpenses();
     } catch (err) {
       const message =
-        err instanceof Error
-          ? err.message
-          : "Unable to delete expense.";
-
+        err instanceof Error ? err.message : "Unable to delete expense.";
       setError(message);
       throw err;
+    } finally {
+      setSaving(false);
     }
   };
 

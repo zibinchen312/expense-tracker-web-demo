@@ -53,10 +53,17 @@ function writeToken(): string {
 
 export async function saveExpense(input: ExpenseInput, id?: string): Promise<void> {
   const action = id ? "updateExpense" : "addExpense";
-  const payload = await jsonp<MutationResponse>(action, { token: writeToken(), data: JSON.stringify(input), ...(id ? { id } : {}) });
-  if (!payload.ok) {
-    if (payload.error?.toLowerCase().includes("write key is incorrect")) sessionStorage.removeItem("expenseTrackerWriteToken");
-    throw new Error(payload.error || "Could not save expense.");
+  try {
+    await jsonp<MutationResponse>(action, {
+      token: writeToken(),
+      data: JSON.stringify(input),
+      ...(id ? { id } : {}),
+    });
+  } catch (err) {
+    if (err instanceof Error && err.message.toLowerCase().includes("write key is incorrect")) {
+      sessionStorage.removeItem("expenseTrackerWriteToken");
+    }
+    throw err;
   }
 }
 

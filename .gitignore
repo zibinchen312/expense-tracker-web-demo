@@ -6,6 +6,9 @@ node_modules/
 dist/
 dist-ssr/
 
+# Tests
+App.test.tsx
+
 # Environment variables and secrets
 .env
 .env.*
